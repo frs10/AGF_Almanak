@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { WorkType } from '@/lib/supabase'
+import { revalidateSite } from '@/lib/revalidate'
 
 const WORK_TYPES: { value: WorkType; label: string }[] = [
   { value: 'bog', label: 'Bog' },
@@ -123,6 +124,7 @@ export default function WorkForm({ initial, workId }: Props) {
       }
     }
 
+    await revalidateSite()
     router.push(`/admin/hjoernet/${workIdResult}`)
   }
 

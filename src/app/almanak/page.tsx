@@ -4,7 +4,7 @@ import SiteHeader from '@/components/SiteHeader'
 import SiteFooter from '@/components/SiteFooter'
 import AlmanakClient from './AlmanakClient'
 
-export const revalidate = 3600
+export const revalidate = 300 // bagstopper; admin nulstiller via /api/revalidate
 
 export const metadata: Metadata = {
   title: 'Almanakken – Hvid Røg',

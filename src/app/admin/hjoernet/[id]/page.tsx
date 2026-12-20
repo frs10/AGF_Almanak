@@ -5,6 +5,7 @@ import { useRouter, useParams } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { WorkType } from '@/lib/supabase'
+import { revalidateSite } from '@/lib/revalidate'
 import SiteHeader from '@/components/SiteHeader'
 import WorkForm, { WorkFormData } from '../WorkForm'
 
@@ -100,6 +101,7 @@ export default function RedigerVaerkPage() {
     setNewDate('')
     setNewInfo('')
     setAddingApp(false)
+    await revalidateSite()
   }
 
   async function deleteAppearance(appId: string) {
@@ -107,6 +109,7 @@ export default function RedigerVaerkPage() {
     const { error } = await supabase.from('appearances').delete().eq('id', appId)
     if (error) { alert(error.message); return }
     setAppearances((prev) => prev.filter((a) => a.id !== appId))
+    await revalidateSite()
   }
 
   function formatDate(dateStr: string) {

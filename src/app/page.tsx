@@ -5,7 +5,7 @@ import SiteHeader from '@/components/SiteHeader'
 import SiteFooter from '@/components/SiteFooter'
 import WorkTypeIcon from '@/components/hjoernet/WorkTypeIcon'
 
-export const revalidate = 3600
+export const revalidate = 300 // bagstopper; admin nulstiller via /api/revalidate
 
 export const metadata: Metadata = {
   title: 'Hvid Røg',

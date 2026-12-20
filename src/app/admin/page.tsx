@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { supabase, DateEntry, Suggestion } from '@/lib/supabase'
+import { revalidateSite } from '@/lib/revalidate'
 import SiteHeader from '@/components/SiteHeader'
 
 type User = {
@@ -72,6 +73,7 @@ export default function AdminPage() {
       if (insertError) throw insertError
 
       await supabase.from('suggestions').update({ status: 'approved' }).eq('id', suggestion.id)
+      await revalidateSite()
       fetchSuggestions()
       fetchEntries(user.id)
       setSuccess('Forslag godkendt og tilføjet til Almanakken!')
@@ -170,6 +172,7 @@ export default function AdminPage() {
       }
 
       resetForm()
+      await revalidateSite()
       fetchEntries(user.id)
     } catch (err: unknown) {
       if (err instanceof Error) {
@@ -208,6 +211,7 @@ export default function AdminPage() {
 
       if (error) throw error
       setSuccess('Begivenhed slettet!')
+      await revalidateSite()
       fetchEntries(user.id)
     } catch (err: unknown) {
       if (err instanceof Error) {

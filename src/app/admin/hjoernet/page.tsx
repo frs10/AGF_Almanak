@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
+import { revalidateSite } from '@/lib/revalidate'
 import { WorkType } from '@/lib/supabase'
 import SiteHeader from '@/components/SiteHeader'
 
@@ -56,6 +57,7 @@ export default function AdminHjoernetPage() {
     const { error } = await supabase.from('works').delete().eq('id', id)
     if (error) { alert('Fejl: ' + error.message); return }
     setWorks((prev) => prev.filter((w) => w.id !== id))
+    await revalidateSite()
   }
 
   if (loading) return <div className="min-h-screen flex items-center justify-center text-white/60">Henter…</div>
