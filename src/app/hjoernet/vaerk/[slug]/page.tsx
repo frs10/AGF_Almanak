@@ -204,7 +204,7 @@ export default async function VaerkPage({
               <h2 className="m-0 text-[13px] font-medium tracking-[0.06em] uppercase text-white/60">
                 Fra bibliotekaren
               </h2>
-              <p className="m-0 text-[18px] leading-[1.6] text-[#E7E8EC]">
+              <p className="m-0 text-[18px] leading-[1.6] text-[#E7E8EC] whitespace-pre-line">
                 {work.notes}
               </p>
             </section>
