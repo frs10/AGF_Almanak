@@ -4,6 +4,7 @@ import { Suspense, useState, useMemo, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { DateEntry } from '@/lib/supabase'
+import { aarstal } from '@/lib/aarstal'
 
 const MONTH_NAMES = [
   'Januar', 'Februar', 'Marts', 'April', 'Maj', 'Juni',
@@ -413,14 +414,14 @@ export default function AlmanakClient({ dates }: Props) {
 
                       {/* Entries */}
                       <div className="flex-1 flex flex-col gap-4 pt-1.5">
-                        {entries.map(({ date, year, text, description, persons, id }) => (
+                        {entries.map(({ date, text, description, persons, id }) => (
                           <div
                             key={id}
                             data-dato={date}
                             className={[
                               'grid grid-cols-[52px_1fr] md:grid-cols-[60px_1fr] gap-x-3 items-start',
                               valgtDato === date
-                                ? '-m-3 p-3 rounded-xl border border-[#C9A227]'
+                                ? '-my-3 py-3 -mx-1.5 px-1.5 md:-mx-3 md:px-3 rounded-xl border border-[#C9A227]'
                                 : '',
                             ].join(' ')}
                           >
@@ -431,7 +432,7 @@ export default function AlmanakClient({ dates }: Props) {
                               title="Link til denne dato"
                               className="text-[#9FA5B1] text-[13px] font-medium pt-0.5 tabular-nums no-underline hover:text-white hover:underline underline-offset-4 transition-colors"
                             >
-                              {year}
+                              {aarstal(date)}
                             </Link>
                             <div>
                               <p className="text-white text-sm md:text-[15px] leading-relaxed m-0 font-medium">

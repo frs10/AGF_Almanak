@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { supabase, DateEntry, Suggestion } from '@/lib/supabase'
 import { revalidateSite } from '@/lib/revalidate'
+import { harAarstal } from '@/lib/aarstal'
 import SiteHeader from '@/components/SiteHeader'
 
 type User = {
@@ -437,7 +438,7 @@ export default function AdminPage() {
                             {date.toLocaleDateString('da-DK', {
                               day: 'numeric',
                               month: 'long',
-                              year: 'numeric',
+                              year: harAarstal(entry.date) ? 'numeric' : undefined,
                             })}
                           </span>
                         </div>

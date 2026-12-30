@@ -1,4 +1,5 @@
 import type { WorkType } from '@/lib/supabase'
+import { harAarstal } from '@/lib/aarstal'
 
 // ── Søgeindeks (leveres af /api/soeg) ─────────────────────────────────────────
 
@@ -42,7 +43,7 @@ export function langDato(date: string) {
   return new Date(date + 'T00:00:00').toLocaleDateString('da-DK', {
     day: 'numeric',
     month: 'long',
-    year: 'numeric',
+    year: harAarstal(date) ? 'numeric' : undefined,
   })
 }
 

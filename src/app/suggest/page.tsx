@@ -237,7 +237,7 @@ export default function SuggestPage() {
                   <div className="w-5 h-5 border-2 border-agf-blue border-t-transparent rounded-full animate-spin" />
                   Sender...
                 </>
-              ) : 'Send forslag'}
+              ) : "Let's f*cking go!"}
             </button>
             <Link href="/" className="px-6 py-3 border border-white/20 text-white/70 rounded-lg hover:bg-white/10 transition-colors">
               Annuller

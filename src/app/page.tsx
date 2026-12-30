@@ -1,6 +1,7 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
 import { supabase, WorkType } from '@/lib/supabase'
+import { aarstal } from '@/lib/aarstal'
 import SiteHeader from '@/components/SiteHeader'
 import SiteFooter from '@/components/SiteFooter'
 import WorkTypeIcon from '@/components/hjoernet/WorkTypeIcon'
@@ -238,7 +239,7 @@ export default async function FrontPage() {
                         {entries.map((e: any) => (
                           <div key={e.id} className="py-2.5 border-b border-white/[0.06] last:border-0">
                             <p className="text-sm font-medium">
-                              <span className="text-white/40 font-normal tabular-nums mr-2">{e.date?.slice(0, 4)}</span>
+                              <span className="text-white/40 font-normal tabular-nums mr-2">{aarstal(e.date)}</span>
                               {e.title}
                             </p>
                             {e.description && (

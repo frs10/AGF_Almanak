@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Search, User, X } from 'lucide-react'
 import WorkTypeIcon from '@/components/hjoernet/WorkTypeIcon'
+import { aarstal } from '@/lib/aarstal'
 import {
   fremhaev,
   harAlleOrd,
@@ -375,9 +376,9 @@ function Resultat({
       onClick={onVaelg}
       className="flex gap-3.5 px-5 py-3 no-underline text-white hover:bg-white/5 focus-visible:bg-white/10 focus-visible:-outline-offset-2 transition-colors"
     >
-      <span className="shrink-0 w-10 pt-0.5 text-[13px] text-white/60 tabular-nums">
+      <span className="shrink-0 w-11 pt-0.5 text-[13px] text-white/60 tabular-nums">
         {almanak ? (
-          <Tekst stykker={fremhaev(post.date.slice(0, 4), query)} />
+          <Tekst stykker={fremhaev(aarstal(post.date), query)} />
         ) : (
           <WorkTypeIcon type={post.type} size={18} />
         )}
