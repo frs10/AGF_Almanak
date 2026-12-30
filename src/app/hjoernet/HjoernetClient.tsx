@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo, useRef, useEffect } from 'react'
+import { useState, useMemo, useRef } from 'react'
 import Link from 'next/link'
 import { Search, Lock, ExternalLink, RotateCcw, Library, BookOpen, AlignLeft, Music, FileText, Mail, Circle } from 'lucide-react'
 import WorkTypeIcon from '@/components/hjoernet/WorkTypeIcon'
@@ -79,20 +79,7 @@ export default function HjoernetClient({ appearances, authors }: Props) {
   const [authorFilter, setAuthorFilter] = useState('')
   const [loanOnly, setLoanOnly] = useState(false)
   const [jinglePlaying, setJinglePlaying] = useState(false)
-  const searchRef = useRef<HTMLInputElement>(null)
   const audioRef = useRef<HTMLAudioElement>(null)
-
-  // Keyboard shortcut: / to focus search
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.key === '/' && document.activeElement?.tagName !== 'INPUT') {
-        e.preventDefault()
-        searchRef.current?.focus()
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [])
 
   // ── Filter ──────────────────────────────────────────────────────────────────
   const filtered = useMemo(() => {
@@ -207,12 +194,11 @@ export default function HjoernetClient({ appearances, authors }: Props) {
         {/* Search – desktop only in hero; mobile below */}
         <div className="hidden md:flex w-[360px] max-w-full flex-col gap-1.5">
           <label htmlFor="dsog" className="text-[13px] text-white/70">
-            Søg i titler og forfattere
+            Filtrér i Hjørnet
           </label>
           <div className="h-12 px-[14px] flex items-center gap-2.5 rounded-lg border border-white/40 bg-white/10 text-white/70">
             <Search size={18} strokeWidth={1.5} aria-hidden="true" />
             <input
-              ref={searchRef}
               id="dsog"
               type="search"
               placeholder="Fx From, Mygind, digt …"
@@ -220,9 +206,6 @@ export default function HjoernetClient({ appearances, authors }: Props) {
               onChange={(e) => setQuery(e.target.value)}
               className="flex-1 min-w-0 border-0 bg-transparent text-white font-[inherit] outline-none placeholder:text-white/40"
             />
-            <span className="text-[12px] px-1.5 py-0.5 rounded border border-white/30 font-[inherit] text-white/50">
-              /
-            </span>
           </div>
         </div>
       </section>
@@ -230,12 +213,11 @@ export default function HjoernetClient({ appearances, authors }: Props) {
       {/* Mobile search */}
       <div className="md:hidden pt-3 pb-3 flex flex-col gap-1.5">
         <label htmlFor="msog" className="text-[13px] text-white/70">
-          Søg i titler og forfattere
+          Filtrér i Hjørnet
         </label>
         <div className="h-12 px-[14px] flex items-center gap-2.5 rounded-lg border border-white/40 bg-white/10 text-white/70">
           <Search size={18} strokeWidth={1.5} aria-hidden="true" />
           <input
-            ref={searchRef}
             id="msog"
             type="search"
             placeholder="Fx From, Mygind, digt …"
@@ -291,7 +273,7 @@ export default function HjoernetClient({ appearances, authors }: Props) {
           <select
             value={authorFilter}
             onChange={(e) => setAuthorFilter(e.target.value)}
-            className="h-10 px-3 rounded-full border border-white/30 bg-agf-blue text-white font-[inherit] text-sm cursor-pointer"
+            className="h-10 px-3 min-w-0 flex-1 max-w-[220px] rounded-full border border-white/30 bg-agf-blue text-white font-[inherit] text-sm cursor-pointer"
           >
             <option value="" className="bg-agf-blue text-white">Forfatter</option>
             {authors.map((a) => (

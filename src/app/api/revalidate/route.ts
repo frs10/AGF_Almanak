@@ -21,6 +21,7 @@ export async function POST(req: NextRequest) {
 
   revalidatePath('/')
   revalidatePath('/almanak')
+  revalidatePath('/api/soeg')
   revalidatePath('/hjoernet', 'layout') // /hjoernet + forfatter + værk-sider
 
   return NextResponse.json({ revalidated: true })

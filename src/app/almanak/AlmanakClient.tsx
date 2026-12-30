@@ -1,6 +1,8 @@
 'use client'
 
-import { useState, useMemo, useEffect, useRef } from 'react'
+import { Suspense, useState, useMemo, useEffect, useRef } from 'react'
+import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 import { DateEntry } from '@/lib/supabase'
 
 const MONTH_NAMES = [
@@ -14,6 +16,7 @@ const MONTH_SHORT = [
 ]
 
 type ProcessedEntry = {
+  date: string
   year: number
   text: string
   description: string
@@ -31,6 +34,23 @@ type Props = {
   dates: DateEntry[]
 }
 
+// Læser ?dato=YYYY-MM-DD. Ligger i sin egen Suspense-grænse, så resten af
+// siden stadig kan genereres statisk.
+function DatoFraUrl({ onChange }: { onChange: (dato: string | null) => void }) {
+  const dato = useSearchParams().get('dato')
+  useEffect(() => {
+    onChange(dato)
+  }, [dato]) // eslint-disable-line react-hooks/exhaustive-deps
+  return null
+}
+
+// Fjern ?dato= igen, når man bladrer videre
+function rydDato() {
+  if (new URLSearchParams(window.location.search).has('dato')) {
+    window.history.replaceState(null, '', '/almanak')
+  }
+}
+
 export default function AlmanakClient({ dates }: Props) {
   const today = new Date()
   const todayMonth = today.getMonth() + 1
@@ -39,6 +59,8 @@ export default function AlmanakClient({ dates }: Props) {
   const [activeMonth, setActiveMonth] = useState(todayMonth)
   const [jinglePlaying, setJinglePlaying] = useState(false)
   const [selectedPerson, setSelectedPerson] = useState<string | null>(null)
+
+  const [valgtDato, setValgtDato] = useState<string | null>(null)
 
   const mobileNavRef = useRef<HTMLDivElement>(null)
   const todayRef = useRef<HTMLLIElement>(null)
@@ -59,6 +81,7 @@ export default function AlmanakClient({ dates }: Props) {
       if (!grouped[month]) return
       if (!grouped[month][day]) grouped[month][day] = []
       grouped[month][day].push({
+        date: entry.date,
         year,
         text: entry.title,
         description: entry.description ?? '',
@@ -123,7 +146,32 @@ export default function AlmanakClient({ dates }: Props) {
     [byMonthDay, todayMonth, todayDay],
   )
 
+  function visMaaned(month: number) {
+    rydDato()
+    setActiveMonth(month)
+  }
+
+  function visIDag() {
+    visMaaned(todayMonth)
+    todayRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
+
+  // Et link til en bestemt dato: vis måneden, og rul hen til datoen
+  function visDato(dato: string | null) {
+    const findes = dato !== null && dates.some((d) => d.date === dato)
+    setValgtDato(findes ? dato : null)
+    if (!findes) return
+    setSelectedPerson(null)
+    setActiveMonth(Number(dato.slice(5, 7)))
+    setTimeout(() => {
+      document
+        .querySelector(`[data-dato="${dato}"]`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }, 150)
+  }
+
   function handlePersonClick(person: string) {
+    rydDato()
     setSelectedPerson((prev) => (prev === person ? null : person))
   }
 
@@ -133,6 +181,7 @@ export default function AlmanakClient({ dates }: Props) {
 
   // Scroll today into view when switching to today's month
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).has('dato')) return
     if (activeMonth === todayMonth && todayRef.current) {
       setTimeout(() => {
         todayRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
@@ -161,12 +210,16 @@ export default function AlmanakClient({ dates }: Props) {
 
   return (
     <div className="flex-1 flex flex-col">
+      <Suspense fallback={null}>
+        <DatoFraUrl onChange={visDato} />
+      </Suspense>
+
       {/* ── Hero ─────────────────────────────────────────────── */}
       <section className="max-w-[1200px] mx-auto w-full px-5 md:px-8 pt-14 md:pt-20 pb-10 md:pb-14">
         <p className="text-[#9FA5B1] text-xs md:text-sm font-semibold tracking-[0.12em] uppercase mb-5">
           Hvid Røg præsenterer
         </p>
-        <h1 className="font-display font-bold text-[60px] md:text-[96px] leading-[0.88] text-white mb-5 md:mb-6">
+        <h1 className="font-display font-bold text-[length:min(13vw,60px)] md:text-[96px] leading-[0.88] text-white mb-5 md:mb-6">
           Almanakken
         </h1>
         <p className="text-[#9FA5B1] text-sm md:text-base max-w-md mb-8 leading-relaxed">
@@ -232,7 +285,7 @@ export default function AlmanakClient({ dates }: Props) {
               <button
                 key={m}
                 data-active={isActive ? 'true' : undefined}
-                onClick={() => hasEntries && setActiveMonth(m)}
+                onClick={() => hasEntries && visMaaned(m)}
                 className={[
                   'px-3 py-1.5 rounded-full text-sm font-medium transition-colors duration-300 whitespace-nowrap',
                   isActive
@@ -265,7 +318,7 @@ export default function AlmanakClient({ dates }: Props) {
               return (
                 <button
                   key={m}
-                  onClick={() => hasEntries && setActiveMonth(m)}
+                  onClick={() => hasEntries && visMaaned(m)}
                   className={[
                     'w-full text-left px-3 py-2 rounded-lg text-sm font-medium mb-0.5 transition-colors duration-300',
                     isActive
@@ -284,7 +337,7 @@ export default function AlmanakClient({ dates }: Props) {
             {todayHasEntries && (
               <div className="mt-6 pt-5 border-t border-white/10">
                 <button
-                  onClick={() => setActiveMonth(todayMonth)}
+                  onClick={visIDag}
                   className="text-[#C9A227] text-xs font-medium hover:underline flex items-center gap-1.5 transition-colors duration-300"
                 >
                   <span className="w-1.5 h-1.5 rounded-full bg-[#C9A227] shrink-0" />
@@ -360,14 +413,26 @@ export default function AlmanakClient({ dates }: Props) {
 
                       {/* Entries */}
                       <div className="flex-1 flex flex-col gap-4 pt-1.5">
-                        {entries.map(({ year, text, description, persons, id }) => (
+                        {entries.map(({ date, year, text, description, persons, id }) => (
                           <div
                             key={id}
-                            className="grid grid-cols-[52px_1fr] md:grid-cols-[60px_1fr] gap-x-3 items-start"
+                            data-dato={date}
+                            className={[
+                              'grid grid-cols-[52px_1fr] md:grid-cols-[60px_1fr] gap-x-3 items-start',
+                              valgtDato === date
+                                ? '-m-3 p-3 rounded-xl border border-[#C9A227]'
+                                : '',
+                            ].join(' ')}
                           >
-                            <span className="text-[#9FA5B1] text-[13px] font-medium pt-0.5 tabular-nums">
+                            <Link
+                              href={`/almanak?dato=${date}`}
+                              scroll={false}
+                              prefetch={false}
+                              title="Link til denne dato"
+                              className="text-[#9FA5B1] text-[13px] font-medium pt-0.5 tabular-nums no-underline hover:text-white hover:underline underline-offset-4 transition-colors"
+                            >
                               {year}
-                            </span>
+                            </Link>
                             <div>
                               <p className="text-white text-sm md:text-[15px] leading-relaxed m-0 font-medium">
                                 {text}
